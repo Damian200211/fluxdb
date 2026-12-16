@@ -124,7 +124,7 @@ uv run mypy src
 - [x] In-memory key-value storage
 - [x] Set, get, and delete operations
 - [x] Type annotations
-- [ ] Unit testing
+- [x] Unit testing
 
 ### Phase 2 — Database Functionality
 
