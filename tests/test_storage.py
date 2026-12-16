@@ -44,3 +44,35 @@ def test_independent_instances() -> None:
     db1.set("key1", "value1")
     assert db1.get("key1") == "value1"
     assert db2.get("key1") is None
+
+
+def test_multiple_keys() -> None:
+    db = Storage()
+    db.set("key1", "value1")
+    db.set("key2", "value2")
+    assert db.get("key1") == "value1"
+    assert db.get("key2") == "value2"
+
+
+def test_delete_preserves_other_keys() -> None:
+    db = Storage()
+    db.set("key1", "value1")
+    db.set("key2", "value2")
+    db.delete("key1")
+    assert db.get("key1") is None
+    assert db.get("key2") == "value2"
+
+
+def test_empty_key() -> None:
+    db = Storage()
+    db.set("", "empty_key_value")
+    assert db.get("") == "empty_key_value"
+    assert db.delete("") == 1
+    assert db.get("") is None
+
+
+def test_update_to_empty_value() -> None:
+    db = Storage()
+    db.set("key", "value")
+    db.set("key", "")
+    assert db.get("key") == ""

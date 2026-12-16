@@ -125,6 +125,8 @@ uv run mypy src
 - [x] Set, get, and delete operations
 - [x] Type annotations
 - [x] Unit testing
+- [x] Edge case testing
+- [x] 100% statement and branch coverage for the storage module
 
 ### Phase 2 — Database Functionality
 

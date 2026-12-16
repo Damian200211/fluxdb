@@ -1,18 +1,17 @@
 class Storage:
+    """Manage in-memory string key-value pairs."""
+
     def __init__(self) -> None:
-        self.data: dict[str, str] = {}
+        self._data: dict[str, str] = {}
 
     def set(self, key: str, value: str) -> None:
-        # Store the key-value pair in the storage
-        self.data[key] = value
+        self._data[key] = value
 
     def get(self, key: str) -> str | None:
-        # Retrieve the value associated with the key from the storage
-        return self.data.get(key)
+        return self._data.get(key)
 
     def delete(self, key: str) -> int:
-        # Remove the key-value pair from the storage
-        if key in self.data:
-            del self.data[key]
+        if key in self._data:
+            del self._data[key]
             return 1
         return 0
