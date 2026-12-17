@@ -1,7 +1,7 @@
 [project]
 name = "fluxdb"
 version = "0.1.0"
-description = "Add your description here"
+description = "An in-memory key-value database built from scratch in Python."
 readme = "README.md"
 authors = [
     { name = "Damian Le", email = "ledamian355@gmail.com" }
