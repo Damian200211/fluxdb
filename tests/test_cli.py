@@ -77,7 +77,7 @@ def test_cli_invalid_command(
 
 
 def test_cli_missing_delete(
-        monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     commands = iter(["Del missing", "EXIT"])
     monkeypatch.setattr("builtins.input", lambda _: next(commands))
@@ -103,9 +103,3 @@ def test_cli_graceful_exit(
 
     output = capsys.readouterr()
     assert output.out == "\n"
-
-    
-
-    
-
-    
