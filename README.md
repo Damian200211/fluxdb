@@ -1,174 +1,106 @@
 # FluxDB
 
-FluxDB is an in-memory key-value database built from scratch in Python, inspired by Redis.
+[![FluxDB CI](https://github.com/Damian200211/fluxdb/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Damian200211/fluxdb/actions/workflows/ci.yml)
 
-I started this project to better understand how databases work under the hood. My goal is to implement the core components of a database myself, from basic key-value storage to networking, concurrency, memory management, and persistence.
+FluxDB is a Redis-inspired, in-memory key-value database built from scratch in Python. You can store, retrieve, and delete strings from an interactive terminal or through the Python API.
 
-## Features
+I built FluxDB to learn how databases work under the hood. The first version separates command parsing, execution, and storage so I can test each part independently. The next step is recovering data after a restart.
 
-- In-memory key-value storage
-- Insert and overwrite values
-- Retrieve values by key
-- Delete existing keys
-- Independent storage instances
-- Static type annotations
+**Data lasts for one session.** Closing FluxDB clears all keys. Each session starts with an empty database.
 
-## Getting Started
+## Quick start
 
-### Requirements
-
-- Python 3.15+
-- [uv](https://docs.astral.sh/uv/)
-
-### Installation
-
-Clone the repository and navigate to the project directory.
+Use Python 3.15 or later and [uv](https://docs.astral.sh/uv/). FluxDB has no third-party runtime dependencies.
 
 ```bash
 git clone https://github.com/Damian200211/fluxdb.git
 cd fluxdb
+uv sync --locked
+uv run fluxdb
 ```
 
-Install dependencies and create the virtual environment.
+Try storing a message, updating it, and then deleting it.
 
-```bash
-uv sync
+```text
+fluxdb > SET message Hello World
+OK
+fluxdb > get message
+Hello World
+fluxdb > SET message Welcome back
+OK
+fluxdb > GET message
+Welcome back
+fluxdb > DEL message
+1
+fluxdb > GET message
+(nil)
+fluxdb > DEL message
+0
+fluxdb > EXIT
 ```
 
-## Usage
+## Command reference
 
-Start a Python interpreter using the project's virtual environment.
+| Command | Behavior |
+| --- | --- |
+| `SET key value` | Creates or overwrites a key and prints `OK`. |
+| `GET key` | Prints the stored value or `(nil)` if the key is missing. |
+| `DEL key` | Prints `1` if the key was deleted or `0` if it was missing. |
+| `EXIT` | Ends the session. Ctrl+C and end-of-file also exit cleanly. |
 
-```bash
-uv run python
-```
+Command names are case-insensitive. Keys are case-sensitive and cannot contain whitespace in the CLI. For `SET`, the rest of the line after the key and separator becomes the value. Spaces within the value are preserved, and any quotation marks you type are stored literally.
+
+Blank lines are ignored. Invalid commands print an error and leave the session open.
+
+## Python API
+
+Run `uv run python` from the project directory to try the storage engine directly.
 
 ```python
 from fluxdb.storage import Storage
 
 db = Storage()
-
-# Store key-value pairs
-db.set("name", "Damian")
 db.set("language", "Python")
+print(db.get("language"))  # Python
 
-# Retrieve a value
-print(db.get("name"))  # Damian
-
-# Update an existing value
 db.set("language", "C++")
 print(db.get("language"))  # C++
-
-# Delete a key
-print(db.delete("name"))  # 1
-
-# Retrieve a missing key
-print(db.get("name"))  # None
+print(db.delete("language"))  # 1
+print(db.get("language"))  # None
 ```
 
-## Supported Operations
+Each `Storage` instance owns a separate dictionary. Key lookups, writes, and deletions take O(1) on average in the number of stored keys.
 
-| Operation | Description | Average Time Complexity |
-|-----------|-------------|-------------------------|
-| `set(key, value)` | Insert or update a value | O(1) |
-| `get(key)` | Retrieve a value by key | O(1) |
-| `delete(key)` | Remove a key-value pair | O(1) |
+## How a command runs
 
-## Project Structure
-
-```text
-fluxdb/
-├── src/
-│   └── fluxdb/
-│       ├── __init__.py
-│       └── storage.py
-├── tests/
-│   └── test_storage.py
-├── .gitignore
-├── .python-version
-├── pyproject.toml
-├── README.md
-└── uv.lock
-```
+1. [cli.py](src/fluxdb/cli.py) creates one `Storage` instance per session, reads input, and displays results.
+2. [commands.py](src/fluxdb/commands.py) parses the input, validates the arguments, and calls the appropriate storage method.
+3. [storage.py](src/fluxdb/storage.py) reads or modifies the dictionary. A missing lookup returns Python's `None`, which the CLI displays as `(nil)`.
 
 ## Development
 
-Run unit tests:
+[GitHub Actions](.github/workflows/ci.yml) runs formatting, linting, type checking, and tests on pull requests targeting `main` and pushes to `main`. To run the same checks locally, use the commands below.
 
 ```bash
-uv run pytest
+uv sync --locked --dev
+uv run --locked ruff format --check .
+uv run --locked ruff check .
+uv run --locked mypy src tests
+uv run --locked pytest -v --cov=fluxdb --cov-branch --cov-report=term-missing
 ```
 
-Check code quality:
-
-```bash
-uv run ruff check .
-```
-
-Format code:
-
-```bash
-uv run ruff format .
-```
-
-Run static type checking:
-
-```bash
-uv run mypy src
-```
+Use `uv run ruff format .` to apply formatting fixes. The [test suite](tests/) covers storage isolation, command validation, multi-command sessions, error recovery, and graceful shutdown.
 
 ## Roadmap
 
-### Phase 1 — Storage Engine
-
-- [x] In-memory key-value storage
-- [x] Set, get, and delete operations
-- [x] Type annotations
-- [x] Unit testing
-- [x] Edge case testing
-- [x] 100% statement and branch coverage for the storage module
-
-### Phase 2 — Database Functionality
-
-- [ ] Interactive command-line interface
-- [ ] Command parser
-- [ ] Key expiration (TTL)
-- [ ] LRU cache eviction
-
-### Phase 3 — Networking
-
-- [ ] TCP server
-- [ ] Non-blocking I/O
-- [ ] Concurrent client connections
-- [ ] Redis Serialization Protocol (RESP2) support
-
-### Phase 4 — Persistence
-
-- [ ] Append-only file (AOF)
-- [ ] Database recovery
-- [ ] Log compaction
-
-### Phase 5 — Performance and Monitoring
-
-- [ ] Performance benchmarking
-- [ ] Memory usage tracking
-- [ ] Real-time monitoring dashboard
-- [ ] Docker support
-- [ ] CI/CD with GitHub Actions
-
-## Technologies
-
-- Python
-- uv
-- Pytest
-- Ruff
-- Mypy
-
-## Project Status
-
-FluxDB is currently in early development. The basic storage engine is
-implemented, and additional functionality will be added incrementally.
+- [x] In-memory string storage and Python API
+- [x] Command parser, command execution, and interactive CLI
+- [x] Automated checks and branch coverage reporting
+- [ ] **Next up** — append-only log for writes and deletes, startup replay, corruption handling, and log compaction
+- [ ] Key expiration (TTL) and least recently used (LRU) eviction
+- [ ] TCP server, non-blocking I/O, concurrent clients, and RESP2 support
+- [ ] Performance benchmarks, memory tracking, monitoring dashboard, and Docker support
 
 ## Author
 
-Damian Le
+[Damian Le](https://github.com/Damian200211)
