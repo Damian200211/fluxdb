@@ -32,3 +32,6 @@ dist/
 
 # KDE
 .directory
+
+# FluxDB persistence files
+*.aof
