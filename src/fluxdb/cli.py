@@ -1,10 +1,12 @@
-from fluxdb.commands import execute_command, parse_command
-from fluxdb.storage import Storage
+from pathlib import Path
+
+from fluxdb.commands import parse_command
+from fluxdb.database import Database
 
 
-def main() -> None:
+def main(path: Path = Path("fluxdb.aof")) -> None:
     """Run the interactive FluxDB command-line interface."""
-    db = Storage()
+    db = Database(path)
 
     while True:
         try:
@@ -17,7 +19,7 @@ def main() -> None:
             if parts[0] == "EXIT":
                 break
 
-            result = execute_command(parts, db)
+            result = db.execute(parts)
             if result is None:
                 result = "(nil)"
             print(result)
